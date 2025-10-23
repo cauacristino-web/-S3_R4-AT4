@@ -1,33 +1,33 @@
-
 const express = require('express');
-const fs = require('fs');
-const path = require('path');
+const fs = require('fs/promises');
 
 const app = express();
 const PORT = 3000;
 
-
-app.get('/usuarios', (req, res) => {
+app.get('/usuarios', async (req, res) => {
   try {
     
-    const filePath = path.join(__dirname, 'usuarios.json');
-
-    
-    const data = fs.readFileSync(filePath, 'utf-8');
-
-    
+    const data = await fs.readFile('usuarios.json', 'utf-8');
     const usuarios = JSON.parse(data);
 
+    const { nome } = req.query;
+
     
-    res.status(200).json(usuarios);
+    let resultado = usuarios;
+    if (nome) {
+      const termo = nome.toLowerCase();
+      resultado = usuarios.filter((u) =>
+        u.nome.toLowerCase().includes(termo)
+      );
+    }
+
+    res.status(200).json(resultado);
   } catch (error) {
-    console.error('Erro ao ler o arquivo:', error.message);
-   
-    res.status(500).json({ erro: 'Erro ao ler ou processar o arquivo de usuários.' });
+    console.error('Erro ao ler o arquivo:', error);
+    res.status(500).json({ erro: 'Erro ao processar a requisição.' });
   }
 });
 
-
 app.listen(PORT, () => {
-  console.log(`Servidor rodando em http://localhost:${PORT}`);
+  console.log(`Servidor rodando na porta ${PORT}`);
 });
